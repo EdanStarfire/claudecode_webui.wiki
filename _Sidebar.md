@@ -16,5 +16,13 @@
 - [[Minion Hierarchies & Communication]]
 - [[Fleet Controls]]
 
+### Libraries
+- [[MCP Servers]]
+- [[Secrets Vault]]
+- [[Templates]]
+- [[Profiles]]
+- [[Providers]]
+- [[Schedules]]
+
 ---
-*More sections (Libraries, Configuration & Systems, Observability, Reference) coming soon.*
+*More sections (Configuration & Systems, Observability, Reference) coming soon.*
