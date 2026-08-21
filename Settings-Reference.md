@@ -1,20 +1,20 @@
 # Settings Reference
 
-This page covers **app-level** settings — configuration that applies to the whole WebUI instance, not to any one session. It does not cover per-session/template/profile configuration (model, permissions, tools, isolation, MCP servers, watchdog thresholds, etc.) — that's `SessionConfig`, documented on [[Sessions]], [[Templates]], and [[Profiles]].
+This page covers **app-level** settings - configuration that applies to the whole WebUI instance, not to any one session. It does not cover per-session/template/profile configuration (model, permissions, tools, isolation, MCP servers, watchdog thresholds, etc.) - that's `SessionConfig`, documented on [[Sessions]], [[Templates]], and [[Profiles]].
 
-In practice, most of what you'd configure day-to-day *is* per-session config, applied through a session, template, or profile. The genuinely global settings are a much shorter list: they live in one JSON file, are loaded once into an `AppConfig` dataclass (`src/config_manager.py`), and only a subset of them have a control in the Settings UI at all — the rest are edit-the-file-directly settings.
+In practice, most of what you'd configure day-to-day *is* per-session config, applied through a session, template, or profile. The genuinely global settings are a much shorter list: they live in one JSON file, are loaded once into an `AppConfig` dataclass (`src/config_manager.py`), and only a subset of them have a control in the Settings UI at all - the rest are edit-the-file-directly settings.
 
 ## Where global settings live
 
-- **File:** `~/.config/cc_webui/config.json`, created automatically on first run with safe defaults (`ensure_config_file()` in `src/config_manager.py`). Editing it and restarting the server (or, for some fields, just saving via the UI) is the only way to change these settings — there's no `--set` CLI flag.
-- **API:** `GET /api/config` returns the full config (plus read-only `pricing_defaults`); `PUT /api/config` merges a partial body and persists it (`src/routers/config.py`). Only the fields listed below as UI-exposed actually have a PUT handler for external writes today — the endpoint is intentionally selective about which nested fields it accepts.
+- **File:** `~/.config/cc_webui/config.json`, created automatically on first run with safe defaults (`ensure_config_file()` in `src/config_manager.py`). Editing it and restarting the server (or, for some fields, just saving via the UI) is the only way to change these settings - there's no `--set` CLI flag.
+- **API:** `GET /api/config` returns the full config (plus read-only `pricing_defaults`); `PUT /api/config` merges a partial body and persists it (`src/routers/config.py`). Only the fields listed below as UI-exposed actually have a PUT handler for external writes today - the endpoint is intentionally selective about which nested fields it accepts.
 - **Settings UI:** the fields that do have a control live under **Settings → Application → Features** and **Settings → Application → Token Pricing**. Everything else in `AppConfig` is config-file-only.
 
-For the network-binding gate specifically (`networking.allow_network_binding` / `acknowledged_risk`), see [[Network Access & Security]] — it's part of `AppConfig` but is covered in full there rather than duplicated here.
+For the network-binding gate specifically (`networking.allow_network_binding` / `acknowledged_risk`), see [[Network Access & Security]] - it's part of `AppConfig` but is covered in full there rather than duplicated here.
 
 ## Features (`features`)
 
-Exposed at **Settings → Application → Features** unless noted otherwise. Fields marked "config file only" have no UI control — edit `config.json` and restart.
+Exposed at **Settings → Application → Features** unless noted otherwise. Fields marked "config file only" have no UI control - edit `config.json` and restart.
 
 | Setting | Purpose | Default | UI |
 |---|---|---|---|
@@ -29,13 +29,13 @@ Exposed at **Settings → Application → Features** unless noted otherwise. Fie
 | `disable_openai_responses_count_tokens_api` | Patches LiteLLM's `OpenAITokenCounter` to skip the OpenAI Responses token-counting endpoint (which 400s on Anthropic-shaped payloads) and fall back to local `tiktoken` counting. Issue #1473. | `true` | Config file only (rebuild the LiteLLM proxy to pick up a change) |
 | `streaming_text_enabled` | Global kill switch for SDK partial-message streaming. A session only streams if **both** this and its own per-session `enable_streaming_text` are on. Issue #1486. | `true` | Config file only |
 
-**Not the same as `skill_creating_enabled`:** `features.skill_sync_enabled` above (global, controls whether workflow skills sync to disk) is easy to confuse with `skill_creating_enabled` on `SessionConfig` (per-session/template, controls whether a session's system prompt includes guidance for creating *local* skills via the `Skill` tool). They're unrelated settings that happen to share the word "skill" — the latter is documented with the rest of session config on [[Sessions]] and [[Templates]].
+**Not the same as `skill_creating_enabled`:** `features.skill_sync_enabled` above (global, controls whether workflow skills sync to disk) is easy to confuse with `skill_creating_enabled` on `SessionConfig` (per-session/template, controls whether a session's system prompt includes guidance for creating *local* skills via the `Skill` tool). They're unrelated settings that happen to share the word "skill" - the latter is documented with the rest of session config on [[Sessions]] and [[Templates]].
 
 ## Proxy (`proxy`)
 
 | Setting | Purpose | Default | UI |
 |---|---|---|---|
-| `proxy_image` | Fallback Docker image tag for the proxy sidecar on sessions that don't override it themselves (`docker_proxy_image` in session config). Issue #1050. | `claude-proxy:local` | Config file only — the Settings search index references a "Default Proxy Image" field, but no control currently renders it; edit `config.json` (`proxy.proxy_image`) or `PUT /api/config`. |
+| `proxy_image` | Fallback Docker image tag for the proxy sidecar on sessions that don't override it themselves (`docker_proxy_image` in session config). Issue #1050. | `claude-proxy:local` | Config file only - the Settings search index references a "Default Proxy Image" field, but no control currently renders it; edit `config.json` (`proxy.proxy_image`) or `PUT /api/config`. |
 
 See [[Docker Isolation & Sandboxing]] for what the proxy sidecar does.
 
@@ -47,7 +47,7 @@ See [[Docker Isolation & Sandboxing]] for what the proxy sidecar does.
 
 ## Background SDK calls (`background_calls`)
 
-Suppression flags for ambient/incidental Claude Code SDK network traffic — tuned for a self-hosted/fleet posture (minimize unexpected outbound calls). All default **on** (suppressing the call) except `dont_inherit_env`, which defaults off because enabling it breaks Docker/proxy flows. Each flag maps to a specific SDK environment variable that gets set for the spawned Claude Code process when the flag is `true` (`_BACKGROUND_CALL_ENV_MAP` in `src/claude_sdk.py`) — these are outbound, process-launch env vars, not something you set yourself; they're listed here for reference only.
+Suppression flags for ambient/incidental Claude Code SDK network traffic - tuned for a self-hosted/fleet posture (minimize unexpected outbound calls). All default **on** (suppressing the call) except `dont_inherit_env`, which defaults off because enabling it breaks Docker/proxy flows. Each flag maps to a specific SDK environment variable that gets set for the spawned Claude Code process when the flag is `true` (`_BACKGROUND_CALL_ENV_MAP` in `src/claude_sdk.py`) - these are outbound, process-launch env vars, not something you set yourself; they're listed here for reference only.
 
 | Setting | SDK env var it sets | Default |
 |---|---|---|
@@ -60,13 +60,13 @@ Suppression flags for ambient/incidental Claude Code SDK network traffic — tun
 | `disable_telemetry` | `CLAUDE_CODE_ENABLE_TELEMETRY=0` | `true` |
 | `subprocess_env_scrub` | `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` | `false` |
 | `skip_version_check` | `CLAUDE_AGENT_SDK_SKIP_VERSION_CHECK=1` | `true` |
-| `dont_inherit_env` | `CLAUDE_CODE_DONT_INHERIT_ENV=1` | `false` (left off deliberately — breaks Docker/proxy flows) |
+| `dont_inherit_env` | `CLAUDE_CODE_DONT_INHERIT_ENV=1` | `false` (left off deliberately - breaks Docker/proxy flows) |
 
 None of these have a Settings UI control; per-session config can opt back into some of the suppressed behavior via `auto_memory_mode`, `enable_claudeai_mcp_servers`, or `extra_env` on `SessionConfig`.
 
 ## Watchdog defaults (`watchdog`)
 
-Global defaults for the session watchdog service (idle detection, error-rate detection). All default **off** — a template opts in by setting its own `watchdog` block, which is merged over these global defaults (`src/session_watchdog.py`: template block first, then `AppConfig.watchdog`). Per-template watchdog thresholds and actions are documented on [[Templates]]; this section is only the global fallback layer.
+Global defaults for the session watchdog service (idle detection, error-rate detection). All default **off** - a template opts in by setting its own `watchdog` block, which is merged over these global defaults (`src/session_watchdog.py`: template block first, then `AppConfig.watchdog`). Per-template watchdog thresholds and actions are documented on [[Templates]]; this section is only the global fallback layer.
 
 | Setting | Purpose | Default | UI |
 |---|---|---|---|
@@ -82,10 +82,10 @@ Global defaults for the session watchdog service (idle detection, error-rate det
 
 | Setting | Purpose | Default | UI |
 |---|---|---|---|
-| `backend_override` | Intended to force a specific keyring backend (e.g. `"CryptFileKeyring"`). Present in the config schema but not currently read by `configure_keyring()` or anywhere else at runtime — reserved for future use. | `null` | None |
-| `keyring_service_name` | Intended to override the keyring service name used for secret lookups. Also not currently consumed at runtime — `configure_keyring()` uses the hardcoded `"cc_webui"` service name regardless of this field. | `"cc_webui"` | None |
+| `backend_override` | Intended to force a specific keyring backend (e.g. `"CryptFileKeyring"`). Present in the config schema but not currently read by `configure_keyring()` or anywhere else at runtime - reserved for future use. | `null` | None |
+| `keyring_service_name` | Intended to override the keyring service name used for secret lookups. Also not currently consumed at runtime - `configure_keyring()` uses the hardcoded `"cc_webui"` service name regardless of this field. | `"cc_webui"` | None |
 
-This is a different thing from the **active backend status** shown at Settings → Library → Secrets (which backend actually got selected — native OS keyring vs. the `CryptFileKeyring` fallback — plus any warning). That status comes from `GET /api/system/secrets-backend-status` / `src/secrets_keyring.py`'s in-memory state, not from these two config fields. See [[Secrets Vault]] for the keyring backend and `CC_WEBUI_KEYRING_PASSWORD` — not re-explained here.
+This is a different thing from the **active backend status** shown at Settings → Library → Secrets (which backend actually got selected - native OS keyring vs. the `CryptFileKeyring` fallback - plus any warning). That status comes from `GET /api/system/secrets-backend-status` / `src/secrets_keyring.py`'s in-memory state, not from these two config fields. See [[Secrets Vault]] for the keyring backend and `CC_WEBUI_KEYRING_PASSWORD` - not re-explained here.
 
 ## Pricing (`pricing`)
 
@@ -112,9 +112,9 @@ Rotation policy for `schedule_history.jsonl` (the append-only Legion/schedule hi
 
 ## See also
 
-- [[Environment Variables Reference]] — the (much shorter) list of environment variables the server itself reads.
-- [[Network Access & Security]] — the `networking` section of `AppConfig` (network-binding gate and auth token).
-- [[Secrets Vault]] — the keyring backend and `CC_WEBUI_KEYRING_PASSWORD`.
-- [[Docker Isolation & Sandboxing]] — what the `proxy` and `background_calls` settings interact with.
-- [[Sessions]], [[Templates]], [[Profiles]] — per-session configuration, which is most of what you'll actually tune.
-- [[Providers]] — provider catalog and the embedded LiteLLM proxy (`litellm_port` and related settings, which are per-instance rather than in `AppConfig`).
+- [[Environment Variables Reference]] - the (much shorter) list of environment variables the server itself reads.
+- [[Network Access & Security]] - the `networking` section of `AppConfig` (network-binding gate and auth token).
+- [[Secrets Vault]] - the keyring backend and `CC_WEBUI_KEYRING_PASSWORD`.
+- [[Docker Isolation & Sandboxing]] - what the `proxy` and `background_calls` settings interact with.
+- [[Sessions]], [[Templates]], [[Profiles]] - per-session configuration, which is most of what you'll actually tune.
+- [[Providers]] - provider catalog and the embedded LiteLLM proxy (`litellm_port` and related settings, which are per-instance rather than in `AppConfig`).
